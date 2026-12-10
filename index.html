@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Controle de Chips de Dados</title>
+<style>
+:root{--bg:#eceff3;--sf:#fff;--ink:#14213d;--mut:#5c6678;--ln:#d5dae2;--cel:#2f5bea;--ter:#c76b00;--bad:#b42318;--ok:#17794d}
+@media(prefers-color-scheme:dark){:root{--bg:#10141c;--sf:#181e2a;--ink:#e8ecf3;--mut:#9aa5b8;--ln:#2c3546;--cel:#7da0ff;--ter:#f0a64a;--bad:#ff8a7a;--ok:#5fd6a0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;background:var(--ink);color:#fff}
+header h1{font-size:18px;margin:0;font-weight:600}
+main{padding:20px 24px;max-width:1500px;margin:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--ln);background:var(--sf);padding:7px 14px;border-radius:6px}
+button.pri{background:var(--cel);border-color:var(--cel);color:#fff}
+button.del{color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--cel);outline-offset:1px}
+input,select,textarea{width:100%;padding:7px 9px;border:1px solid var(--ln);border-radius:6px;background:var(--sf)}
+label{display:block;font-size:13px;color:var(--mut)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-bottom:16px}
+.card{background:var(--sf);border:1px solid var(--ln);border-left:6px solid var(--cel);padding:12px 16px;border-radius:6px}
+.card.T{border-left-color:var(--ter)}
+.card b{font-size:26px;display:block}
+.painel{background:var(--sf);border:1px solid var(--ln);border-radius:6px;padding:14px;margin-bottom:16px}
+.grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.barra{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.tab{overflow-x:auto;background:var(--sf);border:1px solid var(--ln);border-radius:6px}
+table{border-collapse:collapse;width:100%;white-space:nowrap}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--ln)}
+th{background:var(--bg);font-weight:600;position:sticky;top:0}
+.tag{padding:2px 8px;border-radius:10px;font-size:12px;color:#fff;background:var(--cel)}
+.tag.T{background:var(--ter)}
+.uso{display:inline-block;width:70px;height:7px;background:var(--ln);border-radius:4px;vertical-align:middle;margin-right:6px}
+.uso i{display:block;height:100%;background:var(--ok);border-radius:4px}
+.uso i.alto{background:var(--bad)}
+dialog{border:1px solid var(--ln);border-radius:8px;background:var(--sf);color:var(--ink);width:min(820px,95vw)}
+dialog::backdrop{background:#0008}
+#login{max-width:340px;margin:12vh auto;background:var(--sf);padding:26px;border:1px solid var(--ln);border-radius:8px}
+#login label{margin-top:12px}
+.erro{color:var(--bad);min-height:20px;margin-top:8px}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<section id="login">
+  <h1 style="margin-top:0">Controle de Chips de Dados</h1>
+  <label>Usuário<input id="lu" autocomplete="username"></label>
+  <label>Senha<input id="ls" type="password" autocomplete="current-password"></label>
+  <div class="erro" id="le"></div>
+  <button class="pri" id="entrar" style="width:100%">Entrar</button>
+</section>
+
+<div id="app" class="oculto">
+<header><h1>Controle de Chips de Dados</h1><div><span id="quem"></span> <button id="sair">Sair</button></div></header>
+<main>
+  <div class="cards" id="cards"></div>
+
+  <div class="painel">
+    <div class="grade">
+      <label>Busca geral<input id="f_busca" placeholder="ICCID, série, cliente..."></label>
+      <label>Tipo de uso<select id="f_categoria"><option value="">Todos</option><option value="CELULAR">Chip em celular</option><option value="TERMINAL">Chip em terminal de pagamento</option></select></label>
+      <label>Status<select id="f_status"><option value="">Todos</option><option>Ativo</option><option>Suspenso</option><option>Cancelado</option><option>Estoque</option></select></label>
+      <label>Operadora<input id="f_operadora"></label>
+      <label>Marca<input id="f_marca"></label>
+      <label>Modelo<input id="f_modelo"></label>
+      <label>Nº de série<input id="f_serie"></label>
+      <label>IMEI<input id="f_imei"></label>
+      <label>ID do terminal<input id="f_id_terminal"></label>
+      <label>ICCID<input id="f_iccid"></label>
+      <label>Linha<input id="f_numero_linha"></label>
+      <label>Cliente<input id="f_cliente"></label>
+      <label>Responsável<input id="f_responsavel"></label>
+      <label>Endereço<input id="f_endereco"></label>
+      <label>Cidade<input id="f_cidade"></label>
+      <label>UF<input id="f_uf" maxlength="2"></label>
+      <label>Uso mínimo da franquia (%)<input id="f_uso_min" type="number" min="0" max="100"></label>
+      <label>Localização<select id="f_sem_local"><option value="">Todas</option><option value="1">Sem coordenadas</option></select></label>
+    </div>
+    <div class="barra">
+      <button class="pri" id="filtrar">Filtrar</button>
+      <button id="limpar">Limpar filtros</button>
+      <button id="novo">Novo chip</button>
+      <button id="importar">Importar em lote</button>
+      <button id="exportar">Exportar CSV</button>
+      <button id="usuarios" class="oculto">Novo usuário</button>
+      <span id="contagem" style="margin-left:auto;align-self:center;color:var(--mut)"></span>
+    </div>
+  </div>
+
+  <div class="tab"><table>
+    <thead><tr><th>Tipo</th><th>ICCID</th><th>Linha</th><th>Operadora</th><th>Status</th><th>Consumo</th><th>Aparelho</th><th>Série</th><th>IMEI / Terminal</th><th>Cliente</th><th>Localização</th><th>Atualizado</th><th></th></tr></thead>
+    <tbody id="corpo"></tbody>
+  </table></div>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="form">
+    <h2 id="dlgt" style="margin-top:0">Chip</h2>
+    <div class="grade">
+      <label>Tipo de uso<select name="categoria"><option value="CELULAR">Chip em celular</option><option value="TERMINAL">Chip em terminal de pagamento</option></select></label>
+      <label>ICCID *<input name="iccid" required></label>
+      <label>Linha<input name="numero_linha"></label>
+      <label>Operadora<input name="operadora"></label>
+      <label>Plano<input name="plano"></label>
+      <label>Franquia (MB)<input name="franquia_mb" type="number" step="any"></label>
+      <label>Uso (MB)<input name="uso_mb" type="number" step="any"></label>
+      <label>Status<select name="status"><option>Ativo</option><option>Suspenso</option><option>Cancelado</option><option>Estoque</option></select></label>
+      <label>Dispositivo<input name="dispositivo" placeholder="Celular / Terminal de pagamento"></label>
+      <label>Marca<input name="marca"></label>
+      <label>Modelo<input name="modelo"></label>
+      <label>Nº de série<input name="serie"></label>
+      <label>IMEI<input name="imei"></label>
+      <label>ID do terminal<input name="id_terminal"></label>
+      <label>Latitude<input name="latitude" type="number" step="any"></label>
+      <label>Longitude<input name="longitude" type="number" step="any"></label>
+      <label>Endereço<input name="endereco"></label>
+      <label>Cidade<input name="cidade"></label>
+      <label>UF<input name="uf" maxlength="2"></label>
+      <label>Cliente<input name="cliente"></label>
+      <label>Responsável<input name="responsavel"></label>
+    </div>
+    <label style="margin-top:10px">Observações<textarea name="observacoes" rows="2"></textarea></label>
+    <div class="erro" id="fe"></div>
+    <div id="hist" style="font-size:13px;color:var(--mut)"></div>
+    <div class="barra"><button class="pri" value="salvar" id="salvar">Salvar alterações</button><button value="cancel" formnovalidate>Cancelar</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlgImp">
+  <h2 style="margin-top:0">Importar chips em lote</h2>
+  <p style="margin-top:0;color:var(--mut)">Envie uma planilha <b>.xlsx</b> ou um arquivo <b>.csv</b>. A primeira linha deve ter os nomes das colunas; só o <b>ICCID</b> é obrigatório. O CSV exportado pelo sistema também pode ser reimportado.</p>
+  <div class="barra" style="margin:0 0 12px"><button type="button" id="mCsv">Baixar modelo CSV</button><button type="button" id="mXlsx">Baixar modelo Excel</button></div>
+  <div class="grade">
+    <label>Arquivo<input type="file" id="imp_arq" accept=".csv,.xlsx,.xlsm"></label>
+    <label>Se o ICCID já existir<select id="imp_dup"><option value="pular">Ignorar a linha</option><option value="atualizar" id="optAtu">Atualizar o cadastro (admin)</option></select></label>
+  </div>
+  <div id="imp_res" style="margin-top:12px" aria-live="polite"></div>
+  <div class="barra"><button class="pri" id="imp_ok" disabled>Importar</button><button type="button" id="imp_fechar">Fechar</button></div>
+</dialog>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const CAMPOS=["categoria","iccid","numero_linha","operadora","plano","franquia_mb","uso_mb","status","dispositivo","marca","modelo","serie","imei","id_terminal","latitude","longitude","endereco","cidade","uf","cliente","responsavel","observacoes"];
+const FILTROS=["busca","categoria","status","operadora","marca","modelo","serie","imei","id_terminal","iccid","numero_linha","cliente","responsavel","endereco","cidade","uf","uso_min","sem_local"];
+let token=sessionStorage.getItem("tk")||"",papel="",editando=null,dados=[];
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+async function api(m,u,b){
+  const r=await fetch(u,{method:m,headers:{"Content-Type":"application/json","Authorization":"Bearer "+token},body:b?JSON.stringify(b):undefined});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401&&token){sair();}
+  if(!r.ok)throw new Error(j.erro||"Falha na requisição");
+  return j;
+}
+function qs(){const p=new URLSearchParams();FILTROS.forEach(k=>{const v=$("#f_"+k).value.trim();if(v)p.set(k,v)});return p.toString()}
+
+async function entrar(){
+  $("#le").textContent="";
+  try{
+    const r=await fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usuario:$("#lu").value,senha:$("#ls").value})});
+    const j=await r.json(); if(!r.ok)throw new Error(j.erro);
+    token=j.token;papel=j.papel;sessionStorage.setItem("tk",token);sessionStorage.setItem("us",j.usuario+"|"+j.papel);iniciar();
+  }catch(e){$("#le").textContent=e.message}
+}
+function sair(){sessionStorage.clear();token="";location.reload()}
+function iniciar(){
+  const [u,p]=(sessionStorage.getItem("us")||"|").split("|");papel=p;
+  $("#login").classList.add("oculto");$("#app").classList.remove("oculto");
+  $("#quem").textContent=u+" ("+p+")";$("#usuarios").classList.toggle("oculto",p!=="admin");
+  carregar();
+}
+async function carregar(){
+  try{
+    dados=await api("GET","/api/chips?"+qs());
+    const res=await api("GET","/api/resumo");
+    const nome={CELULAR:["Chips em celulares","C"],TERMINAL:["Chips em terminais de pagamento","T"]};
+    $("#cards").innerHTML=["CELULAR","TERMINAL"].map(c=>{const r=res.find(x=>x.categoria===c)||{total:0,ativos:0,uso:0,criticos:0};
+      return `<div class="card ${nome[c][1]}"><b>${r.total}</b>${nome[c][0]}<br><small>${r.ativos||0} ativos · ${((r.uso||0)/1024).toFixed(1)} GB usados · ${r.criticos||0} com 90%+ da franquia</small></div>`}).join("");
+    $("#contagem").textContent=dados.length+" chip(s) encontrado(s)";
+    $("#corpo").innerHTML=dados.length?dados.map(linha).join(""):`<tr><td colspan="13" style="padding:24px;text-align:center;color:var(--mut)">Nenhum chip encontrado. Ajuste os filtros ou cadastre um novo chip.</td></tr>`;
+  }catch(e){alert(e.message)}
+}
+function linha(r){
+  const pc=r.franquia_mb>0?Math.min(100,r.uso_mb*100/r.franquia_mb):0;
+  const loc=r.latitude!=null&&r.longitude!=null?`<a target="_blank" rel="noopener" href="https://www.google.com/maps?q=${r.latitude},${r.longitude}">${esc(r.endereco||"")} ${esc(r.cidade||"")}/${esc(r.uf||"")}<br><small>${r.latitude}, ${r.longitude}</small></a>`:esc([r.endereco,r.cidade,r.uf].filter(Boolean).join(", "))||"—";
+  return `<tr><td><span class="tag ${r.categoria[0]==="T"?"T":""}">${r.categoria==="TERMINAL"?"Terminal":"Celular"}</span></td>
+  <td>${esc(r.iccid)}</td><td>${esc(r.numero_linha)}</td><td>${esc(r.operadora)}</td><td>${esc(r.status)}</td>
+  <td><span class="uso"><i class="${pc>=90?"alto":""}" style="width:${pc}%"></i></span>${r.uso_mb||0}/${r.franquia_mb||0} MB</td>
+  <td>${esc([r.marca,r.modelo].filter(Boolean).join(" "))}</td><td>${esc(r.serie)}</td>
+  <td>${esc(r.categoria==="TERMINAL"?r.id_terminal:r.imei)}</td><td>${esc(r.cliente)}</td><td style="white-space:normal;min-width:200px">${loc}</td><td>${esc(r.atualizado_em)}</td>
+  <td><button onclick="abrir(${r.id})">Editar</button> ${papel==="admin"?`<button class="del" onclick="excluir(${r.id})">Excluir</button>`:""}</td></tr>`;
+}
+async function abrir(id){
+  editando=id;const f=$("#form"),r=id?dados.find(x=>x.id===id):{categoria:"CELULAR",status:"Ativo"};
+  CAMPOS.forEach(k=>f.elements[k].value=r[k]??"");
+  $("#dlgt").textContent=id?"Editar chip":"Novo chip";$("#fe").textContent="";$("#hist").textContent="";
+  $("#dlg").showModal();
+  if(id){const h=await api("GET","/api/historico/"+id);$("#hist").textContent="Histórico: "+h.map(x=>`${x.acao} por ${x.usuario} em ${x.quando}`).join(" | ")}
+}
+$("#form").addEventListener("submit",async e=>{
+  if(e.submitter.value!=="salvar")return;
+  e.preventDefault();const f=$("#form"),d={};CAMPOS.forEach(k=>d[k]=f.elements[k].value);
+  try{await (editando?api("PUT","/api/chips/"+editando,d):api("POST","/api/chips",d));$("#dlg").close();carregar()}
+  catch(x){$("#fe").textContent=x.message}
+});
+async function excluir(id){if(confirm("Excluir este chip definitivamente?")){try{await api("DELETE","/api/chips/"+id);carregar()}catch(e){alert(e.message)}}}
+
+$("#entrar").onclick=entrar;$("#ls").onkeydown=e=>{if(e.key==="Enter")entrar()};
+$("#sair").onclick=sair;$("#filtrar").onclick=carregar;$("#novo").onclick=()=>abrir(null);
+FILTROS.forEach(k=>$("#f_"+k).addEventListener("keydown",e=>{if(e.key==="Enter")carregar()}));
+$("#limpar").onclick=()=>{FILTROS.forEach(k=>$("#f_"+k).value="");carregar()};
+$("#exportar").onclick=async()=>{const r=await fetch("/api/exportar?"+qs(),{headers:{Authorization:"Bearer "+token}});
+  const a=document.createElement("a");a.href=URL.createObjectURL(await r.blob());a.download="chips.csv";a.click()};
+$("#usuarios").onclick=async()=>{const u=prompt("Nome do novo usuário:");if(!u)return;const s=prompt("Senha:");if(!s)return;
+  const p=confirm("Dar permissão de administrador? (OK = admin, Cancelar = operador)")?"admin":"operador";
+  try{await api("POST","/api/usuarios",{usuario:u,senha:s,papel:p});alert("Usuário salvo.")}catch(e){alert(e.message)}};
+
+/* ---------- Importação em lote ---------- */
+function baixar(blob,nome){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=nome;a.click()}
+async function modelo(f){try{const r=await fetch("/api/modelo?formato="+f,{headers:{Authorization:"Bearer "+token}});if(!r.ok)throw new Error("Falha ao baixar o modelo");baixar(await r.blob(),"modelo_chips."+f)}catch(e){alert(e.message)}}
+async function enviarImp(simular){
+  const arq=$("#imp_arq").files[0];
+  const r=await fetch("/api/importar?simular="+(simular?1:0)+"&duplicados="+$("#imp_dup").value+"&nome="+encodeURIComponent(arq.name),
+    {method:"POST",headers:{Authorization:"Bearer "+token},body:arq});
+  const j=await r.json().catch(()=>({}));
+  if(r.status===401){sair();throw new Error("Sessão expirada")}
+  if(!r.ok)throw new Error(j.erro||"Falha na importação");
+  return j;
+}
+function mostrarImp(j){
+  const sim=j.simulado,e=j.erros||[];
+  let h=`<p><b>${sim?"Pré-visualização (nada foi gravado ainda)":"Importação concluída"}</b><br>
+    ${j.total} linha(s) lida(s) · ${j.novos} ${sim?"a cadastrar":"cadastrado(s)"} · ${j.atualizados} ${sim?"a atualizar":"atualizado(s)"} · ${j.ignorados} já existente(s) ignorado(s) · <span style="color:${j.total_erros?"var(--bad)":"var(--ok)"}">${j.total_erros} com erro</span></p>`;
+  if(j.colunas_ignoradas.length)h+=`<p><small>Colunas não reconhecidas (ignoradas): ${esc(j.colunas_ignoradas.join(", "))}</small></p>`;
+  if(e.length)h+=`<p><small>Linhas com erro não serão importadas. Corrija-as na planilha e envie só elas novamente.</small></p>
+    <div class="tab" style="max-height:220px;overflow:auto"><table><thead><tr><th>Linha</th><th>ICCID</th><th>Problema</th></tr></thead><tbody>${e.map(x=>`<tr><td>${x.linha}</td><td>${esc(x.iccid)}</td><td style="white-space:normal">${esc(x.erro)}</td></tr>`).join("")}</tbody></table></div>`+
+    (j.total_erros>e.length?`<p><small>Mostrando os primeiros ${e.length} erros.</small></p>`:"");
+  $("#imp_res").innerHTML=h;
+  const n=j.novos+j.atualizados;
+  $("#imp_ok").disabled=!(sim&&n>0);$("#imp_ok").textContent=sim&&n>0?`Importar ${n} chip(s)`:"Importar";
+}
+async function validarImp(){
+  $("#imp_ok").disabled=true;
+  if(!$("#imp_arq").files[0]){$("#imp_res").textContent="";return}
+  $("#imp_res").textContent="Lendo arquivo...";
+  try{mostrarImp(await enviarImp(true))}
+  catch(x){$("#imp_res").innerHTML=`<div class="erro">${esc(x.message)}</div>`}
+}
+$("#importar").onclick=()=>{$("#imp_arq").value="";$("#imp_res").textContent="";$("#imp_dup").value="pular";
+  $("#optAtu").disabled=papel!=="admin";$("#imp_ok").disabled=true;$("#imp_ok").textContent="Importar";$("#dlgImp").showModal()};
+$("#imp_arq").onchange=validarImp;$("#imp_dup").onchange=validarImp;
+$("#mCsv").onclick=()=>modelo("csv");$("#mXlsx").onclick=()=>modelo("xlsx");
+$("#imp_fechar").onclick=()=>$("#dlgImp").close();
+$("#imp_ok").onclick=async()=>{
+  $("#imp_ok").disabled=true;$("#imp_res").textContent="Importando...";
+  try{const j=await enviarImp(false);mostrarImp(j);$("#imp_arq").value="";$("#imp_ok").disabled=true;$("#imp_ok").textContent="Importar";carregar()}
+  catch(x){$("#imp_res").innerHTML=`<div class="erro">${esc(x.message)}</div>`}
+};
+if(token&&sessionStorage.getItem("us"))iniciar();
+</script>
+</body>
+</html>
